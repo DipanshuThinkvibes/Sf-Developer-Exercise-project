@@ -1,0 +1,23 @@
+
+<apex:page controller="TalentProfilePdfSaveController"
+    showHeader="true"
+    sidebar="false">
+
+    <apex:pageMessages />
+
+    <apex:form>
+        <apex:pageBlock title="Save Consultant Profile PDF">
+            <apex:pageBlockSection columns="1">
+                <apex:outputText value="Save the Consultant Profile PDF to this Talent Review record." />
+            </apex:pageBlockSection>
+
+            <apex:pageBlockButtons>
+                <apex:commandButton
+                    value="Save PDF to Record"
+                    action="{!savePdf}"
+                    rerender="messages" />
+            </apex:pageBlockButtons>
+        </apex:pageBlock>
+    </apex:form>
+
+</apex:page>
