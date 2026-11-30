@@ -1,65 +1,164 @@
 
 <template>
-    <lightning-card title={title}>
-        <lightning-button-icon slot="actions" icon-name="utility:refresh" alternative-text="Refresh" title="Refresh" onclick={handleRefresh}></lightning-button-icon>
+    <lightning-card title={timelineTitle} icon-name="standard:record">
+        <div slot="actions">
+            <lightning-button
+                label="Refresh"
+                icon-name="utility:refresh"
+                icon-position="left"
+                onclick={handleRefresh}
+                disabled={isLoading}>
+            </lightning-button>
+        </div>
 
-        <div class="slds-p-around_medium">
-            <template lwc:if={isLoading}>
-                <lightning-spinner alternative-text="Loading achievements" size="medium"></lightning-spinner>
+        <div class="timeline-container">
+            <template if:true={isLoading}>
+                <div class="loading-container">
+                    <lightning-spinner alternative-text="Loading timeline" size="medium"></lightning-spinner>
+                </div>
             </template>
 
-            <template lwc:elseif={error}>
-                <p class="slds-text-color_error">{errorMessage}</p>
+            <template if:true={error}>
+                <div class="error-container">
+                    <lightning-icon icon-name="utility:error" variant="error" size="small"></lightning-icon>
+                    <span>{errorMessage}</span>
+                </div>
             </template>
 
-            <template lwc:elseif={groups.length}>
-                <lightning-accordion active-section-name={activeSectionName}>
-                    <template for:each={groups} for:item="group">
-                        <lightning-accordion-section key={group.year} name={group.sectionName} label={group.label}>
-                            <template for:each={group.achievements} for:item="achievement">
-                                <article key={achievement.id} class="achievement-card slds-m-bottom_medium">
-                                <div class="section-title">Header</div>
-                                    <div class="achievement-header">
-                                         
-                                        <template for:each={achievement.headerFields} for:item="field">
-                                            <div key={field.apiName} class="header-field">
-                                                <template lwc:if={field.isName}>
-                                                    <a href={achievement.recordUrl}>{field.value}</a>
-                                                </template>
-                                                <template lwc:else>
-                                                    <strong>{field.label}: </strong>{field.value}
-                                                </template>
-                                            </div>
-                                        </template>
-                                    </div>
+            <template if:false={isLoading}>
+                <template if:false={error}>
+                    <template if:true={hasTimelineData}>
+                        <div class="timeline">
+                            <lightning-accordion
+                                allow-multiple-sections-open
+                                active-section-name={activeSections}>
 
-                                    <div class="section-title">Scores</div>
-                                    <div class="scores-grid">
-                                        <template for:each={achievement.scoreFields} for:item="field">
-                                            <div key={field.apiName} class="field">
-                                                <div class="field-label">{field.label}</div>
-                                                <div>{field.value}</div>
-                                            </div>
-                                        </template>
-                                    </div>
+                                <template for:each={timelineData} for:item="yearGroup">
+                                    <lightning-accordion-section
+                                        key={yearGroup.sectionName}
+                                        name={yearGroup.sectionName}
+                                        label={yearGroup.displayYear}>
 
-                                    <div class="section-title">Details</div>
-                                    <template for:each={achievement.detailFields} for:item="field">
-                                        <div key={field.apiName} class="detail-field">
-                                            <div class="field-label">{field.label}</div>
-                                            <div>{field.value}</div>
+                                        <div class="year-records">
+                                            <template for:each={yearGroup.items} for:item="item">
+                                                <article key={item.id} class="timeline-card">
+                                                    <div class="timeline-card-header">
+                                                        <div class="record-title">
+                                                            <lightning-icon icon-name="standard:record" size="small"></lightning-icon>
+                                                            <h3>{item.title}</h3>
+                                                        </div>
+                                                        <div class="record-date">{item.formattedDate}</div>
+                                                    </div>
+
+                                                    <div class="timeline-card-body">
+                                                        <!-- Employer Feedback -->
+                                                        <template if:true={isEmployerFeedback}>
+                                                            <template for:each={item.fieldGroups} for:item="group">
+                                                                <section key={group.key} class="field-section">
+
+                                                                    <template if:true={group.isGivenBy}>
+                                                                        <h4 class="section-title">Given By</h4>
+                                                                        <div class="given-by-container">
+                                                                            <template for:each={group.fields} for:item="field">
+                                                                                <div key={field.name} class="field-item">
+                                                                                    <span class="field-label">{field.label}</span>
+                                                                                    <span class="field-value">{field.value}</span>
+                                                                                </div>
+                                                                            </template>
+                                                                        </div>
+                                                                    </template>
+
+                                                                    <template if:true={group.isRatings}>
+                                                                        <h4 class="section-title">Ratings</h4>
+                                                                        <div class="rating-row">
+                                                                            <template for:each={group.fields} for:item="field">
+                                                                                <div key={field.name} class="rating-box">
+                                                                                    <span class="field-label">{field.label}</span>
+                                                                                    <span class="rating-value">{field.value}</span>
+                                                                                </div>
+                                                                            </template>
+                                                                        </div>
+                                                                    </template>
+
+                                                                    <template if:true={group.isComments}>
+                                                                        <h4 class="section-title">Feedback</h4>
+                                                                        <div class="comments-grid">
+                                                                            <template for:each={group.fields} for:item="field">
+                                                                                <div key={field.name} class="comment-box">
+                                                                                    <span class="field-label">{field.label}</span>
+                                                                                    <div class="comment-value">{field.value}</div>
+                                                                                </div>
+                                                                            </template>
+                                                                        </div>
+                                                                    </template>
+
+                                                                </section>
+                                                            </template>
+                                                        </template>
+
+                                                        <!-- Self Review -->
+                                                        <template if:true={isSelfReview}>
+                                                            <template for:each={item.fieldGroups} for:item="group">
+                                                                <section key={group.key} class="field-section">
+                                                                    <div class="self-review-grid">
+                                                                        <template for:each={group.fields} for:item="field">
+                                                                            <div key={field.name} class="field-item">
+                                                                                <span class="field-label">{field.label}</span>
+                                                                                <div class="field-value">{field.value}</div>
+                                                                            </div>
+                                                                        </template>
+                                                                    </div>
+                                                                </section>
+                                                            </template>
+                                                        </template>
+
+                                                        <!-- Achievement -->
+                                                        <template if:true={isAchievement}>
+                                                            <template for:each={item.fieldGroups} for:item="group">
+                                                                <section key={group.key} class="field-section">
+
+                                                                    <template if:true={group.isHeader}>
+                                                                        <h4 class="section-title">Achievement Details</h4>
+                                                                    </template>
+
+                                                                    <template if:true={group.isScore}>
+                                                                        <h4 class="section-title">Achievement Score</h4>
+                                                                    </template>
+
+                                                                    <template if:true={group.isDetail}>
+                                                                        <h4 class="section-title">Additional Details</h4>
+                                                                    </template>
+
+                                                                    <div class="field-grid">
+                                                                        <template for:each={group.fields} for:item="field">
+                                                                            <div key={field.name} class="field-item">
+                                                                                <span class="field-label">{field.label}</span>
+                                                                                <div class="field-value">{field.value}</div>
+                                                                            </div>
+                                                                        </template>
+                                                                    </div>
+
+                                                                </section>
+                                                            </template>
+                                                        </template>
+                                                    </div>
+                                                </article>
+                                            </template>
                                         </div>
-                                    </template>
 
-                                </article>
-                            </template>
-                        </lightning-accordion-section>
+                                    </lightning-accordion-section>
+                                </template>
+                            </lightning-accordion>
+                        </div>
                     </template>
-                </lightning-accordion>
-            </template>
 
-            <template lwc:else>
-                <p>No achievements have been added for this consultant yet.</p>
+                    <template if:false={hasTimelineData}>
+                        <div class="empty-state">
+                            <lightning-icon icon-name="utility:info" size="medium"></lightning-icon>
+                            <p>No timeline records found.</p>
+                        </div>
+                    </template>
+                </template>
             </template>
         </div>
     </lightning-card>

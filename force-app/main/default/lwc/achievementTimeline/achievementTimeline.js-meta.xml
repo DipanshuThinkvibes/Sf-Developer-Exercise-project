@@ -1,23 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>68.0</apiVersion>
+    <apiVersion>66.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>Achievement Timeline</masterLabel>
-    <description>Displays consultant achievements grouped by year.</description>
+    <description>Generic timeline for Achievement and Feedback records</description>
+
     <targets>
         <target>lightning__RecordPage</target>
     </targets>
+
     <targetConfigs>
         <targetConfig targets="lightning__RecordPage">
             <objects>
                 <object>Consultant__c</object>
                 <object>Talent_Review__c</object>
             </objects>
-            <property name="title" type="String" label="Title" default="Achievement Timeline"/>
-            <property name="headerFieldSet" type="String" label="Header Field Set" datasource="apex://AchievementFieldSetPicklist" default="Achievement_Header_Fields"/>
-            <property name="scoreFieldSet" type="String" label="Score Field Set" datasource="apex://AchievementFieldSetPicklist" default="Achievement_Score_Fields"/>
-            <property name="detailFieldSet" type="String" label="Detail Field Set" datasource="apex://AchievementFieldSetPicklist" default="Achievement_Detail_Fields"/>
-            <property name="sortOrder" type="String" label="Sort Order" datasource="Newest,Oldest" default="Newest"/>
+
+            <property name="title" type="String" label="Title"/>
+            <property name="tabName" type="String" label="Timeline Tab" datasource="apex://TimelineTabPicklist"/>
+            <property name="sortOrder" type="String" label="Sort Order" datasource="Newest,Oldest"/>
+
+            <property name="timelineObjectApiName" type="String" label="Object API Name" datasource="Achievement__c,Review_Feedback__c"/>
+            <property name="parentLookupField" type="String" label="Parent Lookup Field" datasource="apex://TimelineParentLookupPicklist"/>
+            <property name="recordTypeDeveloperName" type="String" label="Record Type Developer Name" datasource="apex://FeedbackRecordTypePicklist"/>
+            <property name="dateField" type="String" label="Date Field" datasource="apex://TimelineDateFieldPicklist"/>
+
+            <property name="headerFieldSet" type="String" label="Achievement Header Field Set" datasource="apex://AchievementFieldSetPicklist"/>
+            <property name="scoreFieldSet" type="String" label="Achievement Score Field Set" datasource="apex://AchievementFieldSetPicklist"/>
+            <property name="detailFieldSet" type="String" label="Achievement Detail Field Set" datasource="apex://AchievementFieldSetPicklist"/>
+
+            <property name="selfReviewFieldSet" type="String" label="Self Review Field Set" datasource="apex://AchievementFieldSetPicklist"/>
+
+            <property name="employerGivenByFieldSet" type="String" label="Employer Feedback Given By Field Set" datasource="apex://AchievementFieldSetPicklist"/>
+            <property name="employerRatingFieldSet" type="String" label="Employer Feedback Rating Field Set" datasource="apex://AchievementFieldSetPicklist"/>
+            <property name="employerCommentsFieldSet" type="String" label="Employer Feedback Comments Field Set" datasource="apex://AchievementFieldSetPicklist"/>
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>
