@@ -1,17 +1,15 @@
 
 import { LightningElement } from 'lwc';
-
-import searchEmployers
-    from '@salesforce/apex/EmployerSearchController.searchEmployers';
+import searchEmployers from '@salesforce/apex/EmployerSearchController.searchEmployers';
 
 export default class EmployerSearch extends LightningElement {
-
     employerName = '';
     domain = '';
     industry = '';
     billingCity = '';
 
-    allEmployers = [];
+    employers = [];
+    totalRecords = 0;
     isLoading = false;
 
     currentPage = 1;
@@ -19,6 +17,8 @@ export default class EmployerSearch extends LightningElement {
 
     sortField = 'Name';
     sortDirection = 'asc';
+
+    cursorHistory = [];
 
     domainOptions = [
         { label: 'IT', value: 'IT' },
@@ -28,74 +28,57 @@ export default class EmployerSearch extends LightningElement {
     ];
 
     columns = [
-        {
-            label: 'Employer Name',
-            fieldName: 'Name',
-            type: 'text',
-            sortable: true
-        },
-        {
-            label: 'Domain',
-            fieldName: 'Domain__c',
-            type: 'text',
-            sortable: true
-        },
-        {
-            label: 'Industry',
-            fieldName: 'Industry',
-            type: 'text',
-            sortable: true
-        },
-        {
-            label: 'Billing City',
-            fieldName: 'BillingCity',
-            type: 'text',
-            sortable: true
-        }
+        { label: 'Employer Name', fieldName: 'Name', type: 'text', sortable: true },
+        { label: 'Domain', fieldName: 'Domain__c', type: 'text', sortable: true },
+        { label: 'Industry', fieldName: 'Industry', type: 'text', sortable: true },
+        { label: 'Billing City', fieldName: 'BillingCity', type: 'text', sortable: true }
     ];
 
-    // Fetch all records when component loads
-
     connectedCallback() {
-        this.fetchEmployers();
+        this.fetchEmployers('FIRST');
     }
 
-    // Reusable Apex method
-
-    fetchEmployers() {
-
+    fetchEmployers(navigation = 'FIRST', cursor = null) {
         this.isLoading = true;
 
         searchEmployers({
             employerName: this.employerName,
             domain: this.domain,
             industry: this.industry,
-            billingCity: this.billingCity
+            billingCity: this.billingCity,
+            pageSize: this.pageSize,
+            sortField: this.sortField,
+            sortDirection: this.sortDirection,
+            cursorValue: cursor?.value || null,
+            cursorId: cursor?.id || null,
+            navigation
         })
-        .then(result => {
+            .then(result => {
+                this.employers = result.records || [];
+                this.totalRecords = result.totalRecords || 0;
 
-            this.allEmployers = [...result];
-
-            this.currentPage = 1;
-
-            this.sortRecords();
-
-        })
-        .catch(error => {
-
-            console.error('Employer Search Error:', error);
-
-            this.allEmployers = [];
-
-        })
-        .finally(() => {
-
-            this.isLoading = false;
-
-        });
+                if (navigation === 'FIRST') {
+                    this.currentPage = 1;
+                    this.cursorHistory = [];
+                } else if (navigation === 'NEXT') {
+                    this.currentPage++;
+                    this.cursorHistory.push(cursor);
+                } else if (navigation === 'PREVIOUS') {
+                    this.currentPage--;
+                    this.cursorHistory.pop();
+                } else if (navigation === 'LAST') {
+                    this.currentPage = this.totalPages;
+                }
+            })
+            .catch(error => {
+                console.error('Employer Search Error:', error);
+                this.employers = [];
+                this.totalRecords = 0;
+            })
+            .finally(() => {
+                this.isLoading = false;
+            });
     }
-
-    // Input handlers
 
     handleNameChange(event) {
         this.employerName = event.target.value;
@@ -113,102 +96,39 @@ export default class EmployerSearch extends LightningElement {
         this.billingCity = event.target.value;
     }
 
-    // Search button
-
     handleSearch() {
-        this.fetchEmployers();
+        this.fetchEmployers('FIRST');
     }
 
-    // Reset filters and fetch all records
-
     handleReset() {
-
-        // Clear all filter fields
         this.employerName = '';
         this.domain = '';
         this.industry = '';
         this.billingCity = '';
-
-        // Reset pagination
-        this.currentPage = 1;
-
-        // Fetch all employer records again
-        this.fetchEmployers();
+        this.sortField = 'Name';
+        this.sortDirection = 'asc';
+        this.fetchEmployers('FIRST');
     }
-    // Sorting
 
     handleSort(event) {
-
         this.sortField = event.detail.fieldName;
         this.sortDirection = event.detail.sortDirection;
-
-        this.sortRecords();
-    }
-
-    sortRecords() {
-
-        let records = [...this.allEmployers];
-
-        records.sort((a, b) => {
-
-            let valueA = a[this.sortField] ?? '';
-            let valueB = b[this.sortField] ?? '';
-
-            if (typeof valueA === 'string') {
-                valueA = valueA.toLowerCase();
-                valueB = valueB.toLowerCase();
-            }
-
-            let result = valueA > valueB ? 1 :
-                         valueA < valueB ? -1 : 0;
-
-            return this.sortDirection === 'asc'
-                ? result
-                : -result;
-        });
-
-        this.allEmployers = records;
-    }
-
-    // Pagination
-
-    get totalRecords() {
-        return this.allEmployers.length;
+        this.fetchEmployers('FIRST');
     }
 
     get totalPages() {
         return Math.ceil(this.totalRecords / this.pageSize);
     }
 
-    get employers() {
-
-        const start =
-            (this.currentPage - 1) * this.pageSize;
-
-        return this.allEmployers.slice(
-            start,
-            start + this.pageSize
-        );
-    }
-    
-
     get hasEmployers() {
-        return this.totalRecords > 0;
+        return this.employers.length > 0;
     }
 
     get recordInformation() {
+        if (!this.totalRecords) return 'Total Records: 0';
 
-        if (!this.totalRecords) {
-            return 'Total Records: 0';
-        }
-
-        const start =
-            (this.currentPage - 1) * this.pageSize + 1;
-
-        const end = Math.min(
-            this.currentPage * this.pageSize,
-            this.totalRecords
-        );
+        const start = (this.currentPage - 1) * this.pageSize + 1;
+        const end = Math.min(this.currentPage * this.pageSize, this.totalRecords);
 
         return `Showing ${start}-${end} of ${this.totalRecords}`;
     }
@@ -222,28 +142,42 @@ export default class EmployerSearch extends LightningElement {
     }
 
     get isLastPage() {
-        return this.currentPage >= this.totalPages ||
-            this.isLoading ||
-            this.totalRecords === 0;
+        return this.currentPage >= this.totalPages || this.isLoading || !this.totalRecords;
+    }
+
+    get firstCursor() {
+        if (!this.employers.length) return null;
+        const record = this.employers[0];
+        return { value: record[this.sortField], id: record.Id };
+    }
+
+    get lastCursor() {
+        if (!this.employers.length) return null;
+        const record = this.employers[this.employers.length - 1];
+        return { value: record[this.sortField], id: record.Id };
     }
 
     handleFirst() {
-        this.currentPage = 1;
+        if (this.currentPage > 1) this.fetchEmployers('FIRST');
     }
 
     handlePrevious() {
         if (this.currentPage > 1) {
-            this.currentPage--;
+            const cursor = this.firstCursor;
+            this.fetchEmployers('PREVIOUS', cursor);
         }
     }
 
     handleNext() {
         if (this.currentPage < this.totalPages) {
-            this.currentPage++;
+            const cursor = this.lastCursor;
+            this.fetchEmployers('NEXT', cursor);
         }
     }
 
     handleLast() {
-        this.currentPage = this.totalPages;
+        if (this.currentPage < this.totalPages) {
+            this.fetchEmployers('LAST');
+        }
     }
 }
