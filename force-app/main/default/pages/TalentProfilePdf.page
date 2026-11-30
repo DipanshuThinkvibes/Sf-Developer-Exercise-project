@@ -1,0 +1,225 @@
+
+<apex:page controller="TalentProfilePdfController"
+            renderAs="pdf"
+            showHeader="false"
+            sidebar="false"
+            standardStylesheets="false">
+
+    <head>
+        <style>
+            @page {
+                size: A4;
+                margin: 18mm 16mm 20mm 16mm;
+
+                @bottom-left {
+                    content: "Generated {!TODAY()}";
+                    font-size: 9px;
+                    color: #666;
+                }
+
+                @bottom-right {
+                    content: "Page " counter(page) " of " counter(pages);
+                    font-size: 9px;
+                    color: #666;
+                }
+            }
+
+            body {
+                font-family: Arial, sans-serif;
+                font-size: 10px;
+                color: #333;
+            }
+
+            .header {
+                border-bottom: 1px solid #bbb;
+                padding-bottom: 12px;
+                margin-bottom: 15px;
+            }
+
+            .header-table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .logo {
+                width: 110px;
+                font-size: 15px;
+                font-weight: bold;
+                color: #174ea6;
+                border: 1px solid #174ea6;
+                padding: 8px;
+            }
+
+            .header-title {
+                text-align: right;
+                font-size: 15px;
+                font-weight: bold;
+            }
+
+            .review-name {
+                text-align: right;
+                color: #666;
+                font-size: 9px;
+            }
+
+            .consultant-name {
+                font-size: 18px;
+                font-weight: bold;
+                margin-bottom: 4px;
+            }
+
+            .subheading {
+                color: #666;
+                margin-bottom: 12px;
+            }
+
+            .summary-table {
+                width: 100%;
+                margin-top: 12px;
+                margin-bottom: 18px;
+            }
+
+            .summary-label {
+                color: #666;
+                font-size: 9px;
+            }
+
+            .summary-value {
+                font-size: 11px;
+                font-weight: bold;
+            }
+
+            h3 {
+                font-size: 12px;
+                margin-top: 15px;
+                margin-bottom: 7px;
+            }
+
+            .ratings-table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .ratings-table th {
+                text-align: left;
+                border-bottom: 1px solid #bbb;
+                padding: 5px 3px;
+                font-size: 9px;
+            }
+
+            .ratings-table td {
+                padding: 5px 3px;
+                border-bottom: 1px solid #eee;
+            }
+
+            .achievement {
+                margin-bottom: 10px;
+            }
+
+            .achievement-title {
+                font-weight: bold;
+            }
+
+            .achievement-description {
+                color: #666;
+                margin-top: 3px;
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <!-- Header: appears at the beginning of the PDF -->
+        <div class="header">
+            <table class="header-table">
+                <tr>
+                    <td>
+                        <div class="logo">TalentBridge</div>
+                    </td>
+                    <td>
+                        <div class="header-title">Consultant Profile</div>
+                        <div class="review-name">
+                            {!review.Name}
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Consultant details -->
+        <div class="consultant-name">
+            {!consultant.Name}
+        </div>
+
+        <div class="subheading">
+            {!placementDetails}
+        </div>
+
+        <!-- Summary -->
+        <table class="summary-table">
+            <tr>
+                <td>
+                    <div class="summary-label">Experience</div>
+                    <div class="summary-value">{!yearsExperience} years</div>
+                </td>
+                <td>
+                    <div class="summary-label">Certifications</div>
+                    <div class="summary-value">{!certificationCount}</div>
+                </td>
+                <td>
+                    <div class="summary-label">Placements</div>
+                    <div class="summary-value">{!placementCount}</div>
+                </td>
+                <td>
+                    <div class="summary-label">Avg rating</div>
+                    <div class="summary-value">{!averageRating}</div>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Ratings -->
+        <h3>Average ratings by year</h3>
+
+        <table class="ratings-table">
+            <thead>
+                <tr>
+                    <th>Year</th>
+                    <th>Technical</th>
+                    <th>Comm.</th>
+                    <th>Teamwork</th>
+                    <th>Client</th>
+                    <th>Overall</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <apex:repeat value="{!yearlyRatings}" var="rating">
+                    <tr>
+                        <td>{!rating.year}</td>
+                        <td>{!rating.technical}</td>
+                        <td>{!rating.communication}</td>
+                        <td>{!rating.teamwork}</td>
+                        <td>{!rating.clientImpact}</td>
+                        <td>{!rating.overall}</td>
+                    </tr>
+                </apex:repeat>
+            </tbody>
+        </table>
+
+        <!-- Achievements -->
+        <h3>Achievements (newest first)</h3>
+
+        <apex:repeat value="{!achievements}" var="achievement">
+            <div class="achievement">
+                <div class="achievement-title">
+                    {!achievement.year} - {!achievement.name}
+                </div>
+
+                <div class="achievement-description">
+                    {!achievement.description}
+                </div>
+            </div>
+        </apex:repeat>
+
+    </body>
+</apex:page>
