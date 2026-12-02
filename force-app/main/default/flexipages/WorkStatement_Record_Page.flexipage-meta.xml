@@ -109,6 +109,12 @@
                 <identifier>RecordWork_Description_cField</identifier>
             </fieldInstance>
         </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldItem>Record.Approval_Status__c</fieldItem>
+                <identifier>RecordApproval_Status__cField</identifier>
+            </fieldInstance>
+        </itemInstances>
         <name>Facet-b32e0c55-caa6-4e6f-a3d2-868a9d3b4860</name>
         <type>Facet</type>
     </flexiPageRegions>

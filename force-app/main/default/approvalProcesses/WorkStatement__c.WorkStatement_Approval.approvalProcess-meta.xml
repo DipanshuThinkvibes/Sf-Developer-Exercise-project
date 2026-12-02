@@ -47,6 +47,10 @@
     </entryCriteria>
     <finalApprovalActions>
         <action>
+            <name>Approval_Status_to_Approved</name>
+            <type>FieldUpdate</type>
+        </action>
+        <action>
             <name>WorkStatement_Approved</name>
             <type>Alert</type>
         </action>
@@ -54,11 +58,21 @@
     <finalApprovalRecordLock>false</finalApprovalRecordLock>
     <finalRejectionActions>
         <action>
+            <name>Approval_Status_to_Rejected</name>
+            <type>FieldUpdate</type>
+        </action>
+        <action>
             <name>WorkStatement_Rejected</name>
             <type>Alert</type>
         </action>
     </finalRejectionActions>
     <finalRejectionRecordLock>false</finalRejectionRecordLock>
+    <initialSubmissionActions>
+        <action>
+            <name>Approval_status</name>
+            <type>FieldUpdate</type>
+        </action>
+    </initialSubmissionActions>
     <label>WorkStatement Approval</label>
     <nextAutomatedApprover>
         <useApproverFieldOfRecordOwner>false</useApproverFieldOfRecordOwner>
