@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>68.0</apiVersion>
-    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
         <name>Assignn_Manager_Approval</name>
         <label>Assignn Manager Approval</label>
@@ -14,15 +13,7 @@
                 <elementReference>Get_Client_Manager.Manager__c</elementReference>
             </value>
         </assignmentItems>
-        <connector>
-            <targetReference>END_ELEMENT_1</targetReference>
-        </connector>
     </assignments>
-    <ends>
-        <name>END_ELEMENT_1</name>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-    </ends>
     <environments>Default</environments>
     <interviewLabel>Trigger(Manager Approval Update) {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Trigger(Manager Approval Update)</label>
@@ -84,5 +75,5 @@
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordBeforeSave</triggerType>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
 </Flow>
