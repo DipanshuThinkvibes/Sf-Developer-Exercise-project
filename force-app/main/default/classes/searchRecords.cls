@@ -6,7 +6,7 @@ public with sharing class searchRecords {
     }
     String searchTerm = keyword.trim() + '*';
         List<List<SObject>> searchResults = [
-            FIND 'John' IN ALL FIELDS
+            FIND :searchTerm IN ALL FIELDS
             RETURNING
             Consultant__c(Id, Name),
             Contact(Id, Name)
@@ -67,4 +67,4 @@ public with sharing class searchRecords {
             }
         }
     }
-}   
+}
