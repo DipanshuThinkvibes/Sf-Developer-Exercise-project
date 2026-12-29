@@ -56,19 +56,18 @@ public with sharing class CustomerCommunityUser implements Queueable {
         if (!usersToActivate.isEmpty()) {
             update usersToActivate;
         }
+// Insert New Community Users and notify them
+if (!usersToInsert.isEmpty()) {
 
-        // Insert New Community Users
-        if (!usersToInsert.isEmpty()) {
-            insert usersToInsert;
-        }
-    // Send password reset email to newly created users
-    for (User newUser : usersToInsert) {
+    Database.DMLOptions dmlOptions =
+        new Database.DMLOptions();
 
-        System.resetPasswordWithEmailTemplate(
-            newUser.Id,
-            true,
-            'Employer_Portal_Password_Reset'
-        );
-    }
+    dmlOptions.EmailHeader.triggerUserEmail = true;
+    dmlOptions.optAllOrNone = true;
+
+    Database.insert(usersToInsert, dmlOptions);
+
+    System.debug('Users Created: ' + usersToInsert.size());
+}
     }
 }

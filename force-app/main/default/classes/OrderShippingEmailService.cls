@@ -7,7 +7,7 @@ public with sharing class OrderShippingEmailService {
                 ShippedOrderIds.add(ord.Id);
             }
         }
-        List<Opportunity> opportunityIds = [SELECT Id FROM Opportunity WHERE Id IN (SELECT OpportunityId FROM Order WHERE Id IN :ShippedOrderIds)];
+        List<Opportunity> opportunityIds = [SELECT Id FROM Opportunity WHERE Id IN (SELECT Opportunity__c FROM Order WHERE Id IN :ShippedOrderIds)];
         List<Contact> contacts = [SELECT Id, Name, Email FROM Contact WHERE Id IN (SELECT ContactId FROM OpportunityContactRole WHERE OpportunityId IN :opportunityIds AND Role = 'Primary Support')];
         List<Messaging.SingleEmailMessage> emails = new List<Messaging.SingleEmailMessage>();
         for(Contact contact:contacts){
