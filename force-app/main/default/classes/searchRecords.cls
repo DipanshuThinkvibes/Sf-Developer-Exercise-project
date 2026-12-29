@@ -1,7 +1,7 @@
 public with sharing class searchRecords {
-  public static void searchRecords() {
+  public static void searchRecords(String searchKey) {
         List<List<SObject>> searchResults = [
-            FIND 'John' IN ALL FIELDS
+            FIND :searchKey IN ALL FIELDS
             RETURNING
             Consultant__c(Id, Name),
             Contact(Id, Name)
@@ -35,10 +35,10 @@ public with sharing class searchRecords {
         }
 
     }
-     public static void  findApexPositions() {
+     public static void  findApexPositions(String searchKey) {
 
         List<List<SObject>> results = [
-            FIND 'Apex'
+            FIND :searchKey
             IN ALL FIELDS
             RETURNING Position__c(
                 Id,
