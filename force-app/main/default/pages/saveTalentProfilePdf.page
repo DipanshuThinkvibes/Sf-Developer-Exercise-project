@@ -1,23 +1,38 @@
 
 <apex:page controller="TalentProfilePdfSaveController"
-    showHeader="true"
-    sidebar="false">
+    action="{!savePdf}"
+    showHeader="false"
+    sidebar="false"
+    standardStylesheets="false">
 
-    <apex:pageMessages />
+    <style type="text/css">
+        .save-shell { max-width: 680px; margin: 28px auto; font-family: Arial, sans-serif; }
+        .save-success { padding: 15px 18px; background: #e8f7f2; border: 1px solid #6cc7ae; color: #176b54; font-size: 14px; }
+        .save-error { padding: 15px 18px; background: #fff1f0; border: 1px solid #e18b85; color: #a12620; font-size: 14px; }
+    </style>
 
-    <apex:form>
-        <apex:pageBlock title="Save Consultant Profile PDF">
-            <apex:pageBlockSection columns="1">
-                <apex:outputText value="Save the Consultant Profile PDF to this Talent Review record." />
-            </apex:pageBlockSection>
+    <div class="save-shell">
+        <apex:outputPanel rendered="{!saveSucceeded}" layout="block" styleClass="save-success">
+            <strong>PDF saved successfully.</strong><br />
+            {!savedFileName} is now attached to this Talent Review record.
+        </apex:outputPanel>
+        <apex:outputPanel rendered="{!NOT(saveSucceeded)}" layout="block" styleClass="save-error">
+            {!saveErrorMessage}
+        </apex:outputPanel>
+    </div>
 
-            <apex:pageBlockButtons>
-                <apex:commandButton
-                    value="Save PDF to Record"
-                    action="{!savePdf}"
-                    rerender="messages" />
-            </apex:pageBlockButtons>
-        </apex:pageBlock>
-    </apex:form>
+    <apex:outputPanel rendered="{!saveSucceeded}" layout="none">
+        <script>
+            (function () {
+                var message = 'PDF saved successfully and attached to this Talent Review.';
+                if (window.sforce &amp;&amp; sforce.one &amp;&amp; sforce.one.showToast) {
+                    sforce.one.showToast({ message: message, type: 'success' });
+                }
+                window.setTimeout(function () {
+                    window.location.href = '/lightning/r/Talent_Review__c/{!reviewId}/view';
+                }, 500);
+            }());
+        </script>
+    </apex:outputPanel>
 
 </apex:page>

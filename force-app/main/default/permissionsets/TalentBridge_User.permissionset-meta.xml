@@ -5,6 +5,22 @@
         <visible>true</visible>
     </applicationVisibilities>
     <description>Grants access to the TalentBridge objects, fields, tabs and the Recruitment app.</description>
+    <classAccesses>
+        <apexClass>TalentProfilePdfController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>TalentProfilePdfSaveController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <pageAccesses>
+        <apexPage>TalentProfilePdf</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
+    <pageAccesses>
+        <apexPage>saveTalentProfilePdf</apexPage>
+        <enabled>true</enabled>
+    </pageAccesses>
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.Domain__c</field>

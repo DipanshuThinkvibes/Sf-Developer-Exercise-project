@@ -2,9 +2,12 @@
 public with sharing class TalentProfilePdfController {
     public Talent_Review__c review { get; private set; }
     public Consultant__c consultant { get; private set; }
+    public String consultantDisplayName { get; private set; }
     public String placementDetails { get; private set; }
     public String reviewYear { get; private set; }
     public String generatedDate { get; private set; }
+    public String pdfFileName { get; private set; }
+    public String pdfContentType { get; private set; }
 
     public Integer yearsExperience { get; private set; }
     public Integer certificationCount { get; private set; }
@@ -20,8 +23,11 @@ public with sharing class TalentProfilePdfController {
         placementCount = 0;
         averageRating = 0;
         placementDetails = '';
+        consultantDisplayName = 'Consultant';
         reviewYear = '';
         generatedDate = Date.today().format();
+        pdfFileName = 'TalentBridge Consultant Profile.pdf';
+        pdfContentType = 'application/pdf#' + pdfFileName;
         yearlyRatings = new List<YearlyRating>();
         achievements = new List<AchievementRow>();
 
@@ -42,12 +48,20 @@ public with sharing class TalentProfilePdfController {
         if (review.Consultant__c == null) return;
 
         consultant = [
-            SELECT Id, First_Name__c, Last_Name__c,
+            SELECT Id,Name, First_Name__c, Last_Name__c,
                    Years_of_Experience__c, Certifications__c, Placements__c
             FROM Consultant__c
             WHERE Id = :review.Consultant__c
             LIMIT 1
         ];
+
+        consultantDisplayName = buildConsultantName(
+            consultant.First_Name__c,
+            consultant.Last_Name__c,
+            consultant.Name
+        );
+        pdfFileName = review.Name + ' - ' + consultantDisplayName + '.pdf';
+        pdfContentType = 'application/pdf#' + pdfFileName;
 
         yearsExperience = consultant.Years_of_Experience__c == null
             ? 0 : consultant.Years_of_Experience__c.intValue();
@@ -61,6 +75,13 @@ public with sharing class TalentProfilePdfController {
         loadPlacementDetails();
         loadRatings();
         loadAchievements();
+    }
+
+    private String buildConsultantName(String firstName, String lastName, String fallbackName) {
+        List<String> nameParts = new List<String>();
+        if (String.isNotBlank(firstName)) nameParts.add(firstName.trim());
+        if (String.isNotBlank(lastName)) nameParts.add(lastName.trim());
+        return nameParts.isEmpty() ? fallbackName : String.join(nameParts, ' ');
     }
 
     private void loadPlacementDetails() {

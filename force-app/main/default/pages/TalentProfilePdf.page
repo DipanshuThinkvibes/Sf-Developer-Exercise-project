@@ -1,39 +1,41 @@
 
 <apex:page controller="TalentProfilePdfController"
             renderAs="pdf"
+            contentType="{!pdfContentType}"
             showHeader="false"
             sidebar="false"
-            standardStylesheets="false">
+            standardStylesheets="false"
+            applyBodyTag="false">
 
-    <head>
-        <style>
+    <style type="text/css">
             @page {
                 size: A4;
-                margin: 18mm 16mm 20mm 16mm;
+                margin: 23mm 15mm 18mm 15mm;
 
                 @bottom-left {
-                    content: "Generated {!TODAY()}";
+                    content: "Created {!generatedDate}";
                     font-size: 9px;
-                    color: #666;
+                    color: #6b7280;
                 }
 
                 @bottom-right {
                     content: "Page " counter(page) " of " counter(pages);
                     font-size: 9px;
-                    color: #666;
+                    color: #6b7280;
                 }
             }
 
             body {
                 font-family: Arial, sans-serif;
                 font-size: 10px;
-                color: #333;
+                line-height: 1.45;
+                color: #1f2937;
             }
 
             .header {
-                border-bottom: 1px solid #bbb;
-                padding-bottom: 12px;
-                margin-bottom: 15px;
+                border-bottom: 3px solid #16a394;
+                padding-bottom: 10px;
+                margin-bottom: 20px;
             }
 
             .header-table {
@@ -42,57 +44,85 @@
             }
 
             .logo {
-                width: 110px;
-                font-size: 15px;
+                width: 120px;
+                font-size: 16px;
                 font-weight: bold;
-                color: #174ea6;
-                border: 1px solid #174ea6;
-                padding: 8px;
+                color: #123b5d;
+                padding: 3px 0;
+            }
+
+            .logo-mark {
+                display: inline-block;
+                width: 18px;
+                height: 18px;
+                margin-right: 5px;
+                background: #16a394;
+                color: #ffffff;
+                text-align: center;
+                font-size: 12px;
+                line-height: 18px;
             }
 
             .header-title {
                 text-align: right;
-                font-size: 15px;
+                font-size: 17px;
                 font-weight: bold;
+                color: #123b5d;
             }
 
             .review-name {
                 text-align: right;
-                color: #666;
-                font-size: 9px;
+                color: #6b7280;
+                font-size: 10px;
+                margin-top: 3px;
             }
 
             .consultant-name {
-                font-size: 18px;
+                font-size: 23px;
                 font-weight: bold;
+                color: #123b5d;
                 margin-bottom: 4px;
             }
 
             .subheading {
-                color: #666;
+                color: #52606d;
                 margin-bottom: 12px;
             }
 
             .summary-table {
                 width: 100%;
-                margin-top: 12px;
-                margin-bottom: 18px;
+                margin: 15px 0 23px;
+                border-collapse: separate;
+                border-spacing: 6px 0;
+            }
+
+            .summary-cell {
+                width: 25%;
+                padding: 10px 11px;
+                background: #f1f7f7;
+                border-top: 3px solid #16a394;
             }
 
             .summary-label {
-                color: #666;
+                color: #6b7280;
                 font-size: 9px;
+                text-transform: uppercase;
+                letter-spacing: .4px;
             }
 
             .summary-value {
-                font-size: 11px;
+                font-size: 13px;
                 font-weight: bold;
+                color: #123b5d;
+                margin-top: 3px;
             }
 
             h3 {
-                font-size: 12px;
-                margin-top: 15px;
-                margin-bottom: 7px;
+                font-size: 13px;
+                color: #123b5d;
+                border-bottom: 1px solid #d9e2e8;
+                padding-bottom: 5px;
+                margin: 18px 0 8px;
             }
 
             .ratings-table {
@@ -101,44 +131,67 @@
             }
 
             .ratings-table th {
-                text-align: left;
-                border-bottom: 1px solid #bbb;
-                padding: 5px 3px;
+                background: #123b5d;
+                color: #ffffff;
+                text-align: center;
+                padding: 7px 6px;
                 font-size: 9px;
+                text-transform: uppercase;
             }
 
             .ratings-table td {
-                padding: 5px 3px;
-                border-bottom: 1px solid #eee;
+                padding: 7px 6px;
+                border-bottom: 1px solid #e5e7eb;
+                text-align: center;
+            }
+
+            .ratings-table th:first-child,
+            .ratings-table td:first-child { text-align: left; }
+
+            .ratings-table tr:nth-child(even) td { background: #f7fafb; }
+
+            .ratings-table td:last-child {
+                font-weight: bold;
+                color: #123b5d;
             }
 
             .achievement {
-                margin-bottom: 10px;
+                padding: 9px 11px;
+                margin-bottom: 8px;
+                border-left: 3px solid #16a394;
+                background: #f7fafb;
+                page-break-inside: avoid;
             }
 
             .achievement-title {
                 font-weight: bold;
+                color: #123b5d;
             }
 
             .achievement-description {
-                color: #666;
+                color: #52606d;
                 margin-top: 3px;
             }
-        </style>
-    </head>
 
-    <body>
+            .empty-state {
+                color: #6b7280;
+                font-style: italic;
+                padding: 8px 0;
+            }
+    </style>
+
+    <body style="font-family: Arial, Helvetica, sans-serif; font-size: 10px; line-height: 1.45; color: #1f2937;">
 
         <!-- Header: appears at the beginning of the PDF -->
-        <div class="header">
-            <table class="header-table">
+        <div class="header" style="border-bottom: 3px solid #16a394; padding-bottom: 10px; margin-bottom: 20px;">
+            <table class="header-table" style="width: 100%; border-collapse: collapse;">
                 <tr>
                     <td>
-                        <div class="logo">TalentBridge</div>
+                        <div class="logo" style="width: 120px; font-family: Arial, Helvetica, sans-serif; font-size: 16px; font-weight: bold; color: #123b5d; padding: 3px 0;">TalentBridge</div>
                     </td>
                     <td>
-                        <div class="header-title">Consultant Profile</div>
-                        <div class="review-name">
+                        <div class="header-title" style="text-align: right; font-family: Arial, Helvetica, sans-serif; font-size: 17px; font-weight: bold; color: #123b5d;">Consultant Profile</div>
+                        <div class="review-name" style="text-align: right; font-family: Arial, Helvetica, sans-serif; color: #6b7280; font-size: 10px; margin-top: 3px;">
                             {!review.Name}
                         </div>
                     </td>
@@ -147,79 +200,87 @@
         </div>
 
         <!-- Consultant details -->
-        <div class="consultant-name">
-            {!consultant.Name}
+        <div class="consultant-name" style="font-family: Arial, Helvetica, sans-serif; font-size: 23px; font-weight: bold; color: #123b5d; margin-bottom: 4px;">
+            {!consultantDisplayName}
         </div>
 
-        <div class="subheading">
+        <div class="subheading" style="font-family: Arial, Helvetica, sans-serif; color: #52606d; margin-bottom: 12px;">
             {!placementDetails}
         </div>
 
         <!-- Summary -->
-        <table class="summary-table">
+        <table class="summary-table" style="width: 100%; margin: 15px 0 23px; border-collapse: separate; border-spacing: 6px 0;">
             <tr>
-                <td>
-                    <div class="summary-label">Experience</div>
-                    <div class="summary-value">{!yearsExperience} years</div>
+                <td class="summary-cell" style="width: 25%; padding: 10px 11px; background: #f1f7f7; border-top: 3px solid #16a394;">
+                    <div class="summary-label" style="font-family: Arial, Helvetica, sans-serif; color: #6b7280; font-size: 9px;">Experience</div>
+                    <div class="summary-value" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; color: #123b5d; margin-top: 3px;">{!yearsExperience} years</div>
                 </td>
-                <td>
-                    <div class="summary-label">Certifications</div>
-                    <div class="summary-value">{!certificationCount}</div>
+                <td class="summary-cell" style="width: 25%; padding: 10px 11px; background: #f1f7f7; border-top: 3px solid #16a394;">
+                    <div class="summary-label" style="font-family: Arial, Helvetica, sans-serif; color: #6b7280; font-size: 9px;">Certifications</div>
+                    <div class="summary-value" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; color: #123b5d; margin-top: 3px;">{!certificationCount}</div>
                 </td>
-                <td>
-                    <div class="summary-label">Placements</div>
-                    <div class="summary-value">{!placementCount}</div>
+                <td class="summary-cell" style="width: 25%; padding: 10px 11px; background: #f1f7f7; border-top: 3px solid #16a394;">
+                    <div class="summary-label" style="font-family: Arial, Helvetica, sans-serif; color: #6b7280; font-size: 9px;">Placements</div>
+                    <div class="summary-value" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; color: #123b5d; margin-top: 3px;">{!placementCount}</div>
                 </td>
-                <td>
-                    <div class="summary-label">Avg rating</div>
-                    <div class="summary-value">{!averageRating}</div>
+                <td class="summary-cell" style="width: 25%; padding: 10px 11px; background: #f1f7f7; border-top: 3px solid #16a394;">
+                    <div class="summary-label" style="font-family: Arial, Helvetica, sans-serif; color: #6b7280; font-size: 9px;">Avg rating</div>
+                    <div class="summary-value" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; font-weight: bold; color: #123b5d; margin-top: 3px;">{!averageRating}</div>
                 </td>
             </tr>
         </table>
 
         <!-- Ratings -->
-        <h3>Average ratings by year</h3>
+        <h3 style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #123b5d; border-bottom: 1px solid #d9e2e8; padding-bottom: 5px; margin: 18px 0 8px;">Average ratings by year</h3>
 
-        <table class="ratings-table">
+        <table class="ratings-table" style="width: 100%; border-collapse: collapse; font-family: Arial, Helvetica, sans-serif;">
             <thead>
                 <tr>
-                    <th>Year</th>
-                    <th>Technical</th>
-                    <th>Comm.</th>
-                    <th>Teamwork</th>
-                    <th>Client</th>
-                    <th>Overall</th>
+                    <th style="background: #123b5d; color: #ffffff; text-align: left; padding: 7px 6px; font-size: 9px;">Year</th>
+                    <th style="background: #123b5d; color: #ffffff; text-align: center; padding: 7px 6px; font-size: 9px;">Technical</th>
+                    <th style="background: #123b5d; color: #ffffff; text-align: center; padding: 7px 6px; font-size: 9px;">Comm.</th>
+                    <th style="background: #123b5d; color: #ffffff; text-align: center; padding: 7px 6px; font-size: 9px;">Teamwork</th>
+                    <th style="background: #123b5d; color: #ffffff; text-align: center; padding: 7px 6px; font-size: 9px;">Client</th>
+                    <th style="background: #123b5d; color: #ffffff; text-align: center; padding: 7px 6px; font-size: 9px;">Overall</th>
                 </tr>
             </thead>
 
             <tbody>
                 <apex:repeat value="{!yearlyRatings}" var="rating">
                     <tr>
-                        <td>{!rating.year}</td>
-                        <td>{!rating.technical}</td>
-                        <td>{!rating.communication}</td>
-                        <td>{!rating.teamwork}</td>
-                        <td>{!rating.clientImpact}</td>
-                        <td>{!rating.overall}</td>
+                        <td style="padding: 7px 6px; border-bottom: 1px solid #e5e7eb; text-align: left;">{!rating.year}</td>
+                        <td style="padding: 7px 6px; border-bottom: 1px solid #e5e7eb; text-align: center;">{!rating.technical}</td>
+                        <td style="padding: 7px 6px; border-bottom: 1px solid #e5e7eb; text-align: center;">{!rating.communication}</td>
+                        <td style="padding: 7px 6px; border-bottom: 1px solid #e5e7eb; text-align: center;">{!rating.teamwork}</td>
+                        <td style="padding: 7px 6px; border-bottom: 1px solid #e5e7eb; text-align: center;">{!rating.clientImpact}</td>
+                        <td style="padding: 7px 6px; border-bottom: 1px solid #e5e7eb; text-align: center; font-weight: bold; color: #123b5d;">{!rating.overall}</td>
                     </tr>
                 </apex:repeat>
             </tbody>
         </table>
 
+        <apex:outputPanel rendered="{!yearlyRatings.size == 0}" layout="block" styleClass="empty-state">
+            No ratings are available for this consultant.
+        </apex:outputPanel>
+
         <!-- Achievements -->
-        <h3>Achievements (newest first)</h3>
+        <h3 style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #123b5d; border-bottom: 1px solid #d9e2e8; padding-bottom: 5px; margin: 18px 0 8px;">Achievements (newest first)</h3>
 
         <apex:repeat value="{!achievements}" var="achievement">
-            <div class="achievement">
-                <div class="achievement-title">
+            <div class="achievement" style="padding: 9px 11px; margin-bottom: 8px; border-left: 3px solid #16a394; background: #f7fafb;">
+                <div class="achievement-title" style="font-family: Arial, Helvetica, sans-serif; font-weight: bold; color: #123b5d;">
                     {!achievement.year} - {!achievement.name}
                 </div>
 
-                <div class="achievement-description">
+                <div class="achievement-description" style="font-family: Arial, Helvetica, sans-serif; color: #52606d; margin-top: 3px;">
                     {!achievement.description}
                 </div>
             </div>
         </apex:repeat>
+
+        <apex:outputPanel rendered="{!achievements.size == 0}" layout="block" styleClass="empty-state">
+            No achievements are available for this consultant.
+        </apex:outputPanel>
 
     </body>
 </apex:page>
